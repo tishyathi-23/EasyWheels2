@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- MAP CONTAINER -->
+<div class="map-wrap">
+    <div id="map"></div>
+</div>
+
+<!-- LEGEND (COLOR CODES) -->
+<div id="legend">
+    <div><span class="dot green"></span> Fully Accessible</div>
+    <div><span class="dot yellow"></span> Partially Accessible</div>
+    <div><span class="dot red"></span> Not Accessible</div>
+</div>
+
+<!-- ROUTE INSTRUCTIONS -->
+<div id="routeBox">
+    <h3>Navigate to Place</h3>
+    <p>Select a place marker → Click “Get Route”</p>
+    <div id="routeInstructions"></div>
+</div>
+
+<!-- LEAFLET + ROUTING -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css">
+
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+
+<style>
+    #map {
+        height: 70vh;
+        width: 100%;
+        border-radius: 12px;
+        margin-top: 10px;
+    }
+
+    #legend {
+        background: white;
+        padding: 10px;
+        border-radius: 10px;
+        width: 180px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+        margin: 15px;
+    }
+
+    .dot {
+        height: 14px;
+        width: 14px;
+        border-radius: 50%;
+        display: inline-block;
+        margin-right: 8px;
+    }
+
+    .green { background: #2ecc71; }
+    .yellow { background: #f1c40f; }
+    .red { background: #e74c3c; }
+
+    #routeBox {
+        background: #fff;
+        padding: 15px;
+        margin: 15px;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+</style>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    // Initialize map
+    const map = L.map("map").setView([12.9716, 77.5946], 12);
+
+    L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        maxZoom: 19,
+        attribution: '&copy; OpenStreetMap'
+    }).addTo(map);
+
+    let routingControl;
+
+    // Load places
+    fetch("/api/places")
+        .then(res => res.json())
+        .then(data => {
+            data.forEach(place => {
+                let color = "blue";
+
+                if (place.accessibility === "full") color = "green";
+                else if (place.accessibility === "partial") color = "yellow";
+                else if (place.accessibility === "none") color = "red";
+
+                // Custom-colored marker
+                let icon = L.divIcon({
+                    className: "custom-marker",
+                    html: `<div style="background:${color};width:16px;height:16px;border-radius:50%;border:2px solid #fff;"></div>`,
+                    iconSize: [16, 16]
+                });
+
+                let marker = L.marker([place.lat, place.lng], { icon }).addTo(map);
+
+                marker.bindPopup(`
+                    <b>${place.name}</b><br>
+                    ${place.features}<br><br>
+                    <button onclick="getRoute(${place.lat}, ${place.lng})">Get Route</button>
+                `);
+            });
+        });
+
+    // Routing Function
+    window.getRoute = function(lat, lng) {
+        if (routingControl) map.removeControl(routingControl);
+
+        navigator.geolocation.getCurrentPosition(function(pos) {
+            let userLat = pos.coords.latitude;
+            let userLng = pos.coords.longitude;
+
+            routingControl = L.Routing.control({
+                waypoints: [
+                    L.latLng(userLat, userLng),
+                    L.latLng(lat, lng)
+                ],
+                routeWhileDragging: false
+            }).addTo(map);
+
+        }, function() {
+            alert("Enable location to get route.");
+        });
+    };
+
+});
+</script>
+
+{% endblock %}

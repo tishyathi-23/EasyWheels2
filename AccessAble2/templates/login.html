@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+
+{% block content %}
+
+<style>
+.login-box {
+    max-width: 420px;
+    margin: 40px auto;
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.15);
+}
+.login-box h2 {
+    text-align: center;
+    margin-bottom: 20px;
+}
+.login-box input {
+    width: 100%;
+    padding: 10px;
+    margin: 10px 0 15px;
+    border: 1px solid #d0d0d0;
+    border-radius: 6px;
+}
+.login-box button {
+    width: 100%;
+    padding: 12px;
+    background: #1976d2;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 16px;
+}
+.login-box button:hover {
+    background: #0d47a1;
+}
+.flash {
+    padding: 10px;
+    border-radius: 6px;
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+.flash-danger { background: #ffcccc; color: #a10000; }
+.flash-warning { background: #fff4cc; color: #8a6d00; }
+.flash-success { background: #ccffdd; color: #006622; }
+</style>
+
+<div class="login-box">
+    <h2>Login</h2>
+
+    <!-- FLASH MESSAGES -->
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, msg in messages %}
+          <div class="flash flash-{{ category }}">
+            {{ msg }}
+          </div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('login') }}">
+        <label>Username</label><br>
+        <input type="text" name="username" placeholder="Enter username" required>
+
+        <label>Password</label><br>
+        <input type="password" name="password" placeholder="Enter password" required>
+
+        <button type="submit">Login</button>
+    </form>
+
+    <p style="text-align:center;margin-top:15px;">
+        New user? <a href="{{ url_for('register') }}">Register here</a>
+    </p>
+</div>
+
+{% endblock %}

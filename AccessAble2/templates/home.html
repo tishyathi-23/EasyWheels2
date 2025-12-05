@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="text-align:center;padding:40px;">
+  <h1>Welcome, {{ username }} 👋</h1>
+  <p>Discover wheelchair-accessible locations near you.</p>
+  <div style="margin-top:30px;">
+    <a href="{{ url_for('map_page') }}" style="background:#1976d2;color:white;padding:12px 24px;border-radius:6px;text-decoration:none;">View Map</a>
+    <a href="{{ url_for('add_place_page') }}" style="background:#2e7d32;color:white;padding:12px 24px;border-radius:6px;text-decoration:none;margin-left:10px;">Add Place</a>
+  </div>
+</div>
+{% endblock %}

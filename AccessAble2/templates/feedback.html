@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:500px;margin:30px auto;background:white;padding:20px;border-radius:8px;box-shadow:0 2px 5px rgba(0,0,0,0.1)">
+  <h2>Feedback</h2>
+  <form id="feedbackForm">
+    <label>Your Name</label><br>
+    <input type="text" id="name" required><br><br>
+    <label>Place ID (optional)</label><br>
+    <input type="number" id="place_id"><br><br>
+    <label>Rating (1-5)</label><br>
+    <input type="number" id="rating" min="1" max="5" required><br><br>
+    <label>Comments</label><br>
+    <textarea id="comment" required></textarea><br><br>
+    <button type="submit">Submit</button>
+  </form>
+  <p id="msg"></p>
+</div>
+
+<script>
+document.getElementById("feedbackForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const data = {
+    place_id: document.getElementById("place_id").value || null,
+    name: document.getElementById("name").value,
+    rating: document.getElementById("rating").value,
+    comment: document.getElementById("comment").value
+  };
+  const res = await fetch("/api/feedback", {
+    method: "POST",
+    headers: {"Content-Type": "application/json"},
+    body: JSON.stringify(data)
+  });
+  const result = await res.json();
+  document.getElementById("msg").textContent = result.status === "ok" ? "Feedback submitted!" : "Error submitting feedback";
+});
+</script>
+{% endblock %}

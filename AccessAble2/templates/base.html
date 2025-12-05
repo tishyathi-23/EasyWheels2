@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <!-- Leaflet -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+
+<!-- Leaflet Routing Machine -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css">
+<script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.js"></script>
+
+  <meta charset="UTF-8">
+  <title>AccessAble</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <style>
+    body {font-family: Arial; margin:0; background:#f8f9fa;}
+    .topbar {background:#1976d2; color:white; padding:12px; display:flex; justify-content:space-between;}
+    .topbar a {color:white; text-decoration:none; margin:0 10px;}
+    #map {height:70vh; border-radius:10px; margin:12px;}
+    .float-btn {position:fixed; right:20px; bottom:20px; background:#0d47a1; color:#fff; border:none; border-radius:50%; width:56px; height:56px; font-size:28px;}
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>🧑‍🦽 AccessAble</div>
+    <div>
+      <a href="/home">Home</a>
+      <a href="/map">Map</a>
+      <a href="/add_place">Add Place</a>
+      <a href="/feedback">Feedback</a>
+      <a href="/contact">Contact</a>
+      <a href="/logout">Logout</a>
+    </div>
+  </div>
+  {% block content %}{% endblock %}
+</body>
+</html>

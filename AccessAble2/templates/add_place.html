@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="card">
+  <h2>Add a New Accessible Place</h2>
+
+  <p>Select a location on the map to auto-fill latitude & longitude.</p>
+
+  <div id="map"></div>
+
+  <form id="addForm" style="margin-top:20px;">
+    <label>Name</label>
+    <input type="text" name="name" required>
+
+    <label>Accessibility Features</label>
+    <div style="margin-bottom:8px;">
+      <label><input type="checkbox" name="features" value="Ramp"> Ramp Available</label><br>
+      <label><input type="checkbox" name="features" value="Lift"> Lift Available</label><br>
+      <label><input type="checkbox" name="features" value="Wheelchair Path"> Wheelchair Path</label><br>
+    </div>
+
+    <label>Additional Description (optional)</label>
+    <textarea name="description"></textarea>
+
+    <label>Latitude</label>
+    <input type="text" id="latitude" name="latitude" readonly>
+
+    <label>Longitude</label>
+    <input type="text" id="longitude" name="longitude" readonly>
+
+    <button type="submit" class="btn">Add Place</button>
+  </form>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const map = L.map("map").setView([12.9716, 77.5946], 12);
+
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    maxZoom: 19,
+    attribution: "&copy; OpenStreetMap"
+  }).addTo(map);
+
+  let marker;
+
+  map.on("click", (e) => {
+    const { lat, lng } = e.latlng;
+
+    document.getElementById("latitude").value = lat.toFixed(6);
+    document.getElementById("longitude").value = lng.toFixed(6);
+
+    if (marker) marker.setLatLng(e.latlng);
+    else marker = L.marker(e.latlng).addTo(map);
+  });
+
+  // Submit form
+  document.getElementById("addForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const lat = document.getElementById("latitude").value;
+    const lng = document.getElementById("longitude").value;
+
+    if (!lat || !lng) {
+      alert("Please click on the map to select location.");
+      return;
+    }
+
+    const formData = new FormData(this);
+
+    // Collect checkbox features
+    const featureList = [];
+    document.querySelectorAll("input[name='features']:checked").forEach(ch => {
+      featureList.push(ch.value);
+    });
+
+    formData.append("features", featureList.join(", "));
+
+    const res = await fetch("/api/add_place", { method: "POST", body: formData });
+    const data = await res.json();
+
+    if (data.status === "ok") {
+      alert("Place added successfully!");
+      window.location.href = "/map";
+    } else {
+      alert("Error adding place: " + data.message);
+    }
+  });
+});
+</script>
+
+<style>
+#map {
+  height: 55vh;
+  width: 100%;
+  border-radius: 12px;
+  margin: 10px 0;
+}
+</style>
+
+{% endblock %}
